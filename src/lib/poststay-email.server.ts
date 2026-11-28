@@ -15,6 +15,9 @@ type BookingRow = {
   email: string;
 };
 
+const SITE_URL =
+  "https://mmhome.gr";
+
 const HERO_IMAGE_URL =
   "https://mmhome.gr/prearrival-hero.png";
 
@@ -22,7 +25,7 @@ const HERO_CONTENT_ID =
   "mmhome-poststay-hero";
 
 const GOOGLE_REVIEW_URL =
-  "https://g.page/r/CUBg-syIY_97ECE/review";
+  "https://g.page/r/CUBg-syIY_97EBI/review";
 
 function todayAthens() {
   const parts =
@@ -183,12 +186,28 @@ async function release(
     .run();
 }
 
+function reviewUrl(
+  code: string
+) {
+  return (
+    `${SITE_URL}/review/` +
+    encodeURIComponent(
+      code
+    )
+  );
+}
+
 function buildEmailHtml(
   booking: BookingRow
 ) {
   const name =
     escapeHtml(
       booking.name
+    );
+
+  const mmHomeReviewUrl =
+    reviewUrl(
+      booking.code
     );
 
   return `
@@ -353,14 +372,16 @@ function buildEmailHtml(
                         color:#5f574f;
                       "
                     >
-                      Αν μείνατε ευχαριστημένοι από τη διαμονή σας,
-                      θα χαρούμε ιδιαίτερα αν μοιραστείτε
-                      την εμπειρία σας στο Google.
+                      Θα χαρούμε πολύ αν μοιραστείτε
+                      την εμπειρία σας. Μπορείτε να
+                      αφήσετε αξιολόγηση είτε στο Google
+                      είτε απευθείας στο MM Home.
                     </div>
                   </td>
                 </tr>
               </table>
 
+              <!-- GOOGLE REVIEW BUTTON -->
               <table
                 role="presentation"
                 width="100%"
@@ -368,7 +389,7 @@ function buildEmailHtml(
                 cellspacing="0"
                 border="0"
                 style="
-                  margin:0 0 28px;
+                  margin:0 0 14px;
                 "
               >
                 <tr>
@@ -400,7 +421,57 @@ function buildEmailHtml(
                               font-weight:bold;
                             "
                           >
-                            ★ Αφήστε αξιολόγηση στο Google
+                            ★ Αξιολόγηση στο Google
+                          </a>
+                        </td>
+                      </tr>
+                    </table>
+
+                  </td>
+                </tr>
+              </table>
+
+              <!-- MM HOME REVIEW BUTTON -->
+              <table
+                role="presentation"
+                width="100%"
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+                style="
+                  margin:0 0 28px;
+                "
+              >
+                <tr>
+                  <td align="center">
+
+                    <table
+                      role="presentation"
+                      cellpadding="0"
+                      cellspacing="0"
+                      border="0"
+                    >
+                      <tr>
+                        <td
+                          bgcolor="#365f51"
+                          style="
+                            border-radius:8px;
+                          "
+                        >
+                          <a
+                            href="${mmHomeReviewUrl}"
+                            target="_blank"
+                            style="
+                              display:inline-block;
+                              padding:15px 30px;
+                              font-size:16px;
+                              line-height:1;
+                              color:#ffffff;
+                              text-decoration:none;
+                              font-weight:bold;
+                            "
+                          >
+                            ★ Αξιολόγηση στο MM Home
                           </a>
                         </td>
                       </tr>
@@ -487,17 +558,21 @@ function buildEmailHtml(
                   line-height:1.7;
                 "
               >
-                If you enjoyed your stay, we would
-                greatly appreciate it if you shared
-                your experience on Google.
+                We would really appreciate it if you
+                shared your experience either on Google
+                or directly with MM Home.
               </p>
 
+              <!-- GOOGLE REVIEW BUTTON EN -->
               <table
                 role="presentation"
                 width="100%"
                 cellpadding="0"
                 cellspacing="0"
                 border="0"
+                style="
+                  margin:0 0 14px;
+                "
               >
                 <tr>
                   <td align="center">
@@ -527,6 +602,50 @@ function buildEmailHtml(
                             "
                           >
                             Leave a Google review
+                          </a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- MM HOME REVIEW BUTTON EN -->
+              <table
+                role="presentation"
+                width="100%"
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+              >
+                <tr>
+                  <td align="center">
+                    <table
+                      role="presentation"
+                      cellpadding="0"
+                      cellspacing="0"
+                      border="0"
+                    >
+                      <tr>
+                        <td
+                          bgcolor="#365f51"
+                          style="
+                            border-radius:8px;
+                          "
+                        >
+                          <a
+                            href="${mmHomeReviewUrl}"
+                            target="_blank"
+                            style="
+                              display:inline-block;
+                              padding:14px 28px;
+                              color:#ffffff;
+                              text-decoration:none;
+                              font-size:15px;
+                              font-weight:bold;
+                            "
+                          >
+                            Leave a review on MM Home
                           </a>
                         </td>
                       </tr>
