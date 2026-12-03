@@ -263,7 +263,7 @@ async function claim(
       .run();
 
   return Boolean(
-    result.meta.changes
+    result.meta?.changes
   );
 }
 
@@ -1495,6 +1495,168 @@ function buildEmailHtml(
   `;
 }
 
+export type PreArrivalBookingRow =
+  BookingRow;
+
+export type ManualPreArrivalLogRow = {
+  id: string;
+  booking_id: string;
+  booking_code: string;
+  recipient: string;
+  provider: string;
+  provider_id: string;
+  sent_at: string;
+};
+
+export type ManualPreArrivalResult = {
+  recipient: string;
+  providerId: string;
+  sentAt: string;
+  logged: boolean;
+};
+
+async function ensureManualLogsTable() {
+  const db = getDB();
+
+  await db
+    .prepare(`
+      CREATE TABLE IF NOT EXISTS prearrival_manual_logs (
+        id TEXT PRIMARY KEY,
+        booking_id TEXT NOT NULL,
+        booking_code TEXT NOT NULL,
+        recipient TEXT NOT NULL,
+        provider TEXT NOT NULL DEFAULT 'resend',
+        provider_id TEXT NOT NULL,
+        sent_at TEXT NOT NULL
+      )
+    `)
+    .run();
+}
+
+async function sendPreArrivalViaResend(
+  booking: BookingRow
+): Promise<{
+  recipient: string;
+  providerId: string;
+}> {
+  const recipient =
+    booking.email.trim();
+
+  const html =
+    buildEmailHtml(
+      booking
+    );
+
+  const response =
+    await fetch(
+      "https://api.resend.com/emails",
+      {
+        method:
+          "POST",
+
+        headers: {
+          Authorization:
+            `Bearer ${resendKey()}`,
+
+          "Content-Type":
+            "application/json",
+        },
+
+        body:
+          JSON.stringify({
+            from:
+              "MM Home <info@mmhome.gr>",
+
+            to: [
+              recipient,
+            ],
+
+            reply_to:
+              "info@mmhome.gr",
+
+            subject:
+              `Η διαμονή σας στο MM Home πλησιάζει · ${booking.code}`,
+
+            html,
+          }),
+      }
+    );
+
+  const rawBody =
+    await response.text();
+
+  if (
+    !response.ok
+  ) {
+    console.error(
+      `Pre-arrival email error [${response.status}]:`,
+      rawBody
+    );
+
+    let detail =
+      rawBody;
+
+    try {
+      const parsed =
+        JSON.parse(
+          rawBody
+        ) as {
+          message?: string;
+          name?: string;
+        };
+
+      if (
+        parsed.message
+      ) {
+        detail =
+          parsed.message;
+      }
+    } catch {
+      // Keep raw body when response is not JSON.
+    }
+
+    throw new Error(
+      `Resend error (${response.status}): ${detail || "Could not send pre-arrival email"}`
+    );
+  }
+
+  let providerId =
+    "";
+
+  try {
+    const parsed =
+      JSON.parse(
+        rawBody
+      ) as {
+        id?: unknown;
+      };
+
+    if (
+      typeof parsed.id ===
+        "string" &&
+      parsed.id.trim()
+    ) {
+      providerId =
+        parsed.id.trim();
+    }
+  } catch {
+    // Non-JSON 2xx response handled below.
+  }
+
+  if (
+    !providerId
+  ) {
+    throw new Error(
+      "Resend returned an unexpected response without a message ID."
+    );
+  }
+
+  return {
+    recipient,
+    providerId,
+  };
+}
+
 export async function sendPreArrivalEmail(
   booking:
     BookingRow
@@ -1522,61 +1684,9 @@ export async function sendPreArrivalEmail(
   }
 
   try {
-    const html =
-      buildEmailHtml(
-        booking
-      );
-
-    const response =
-      await fetch(
-        "https://api.resend.com/emails",
-        {
-          method:
-            "POST",
-
-          headers: {
-            Authorization:
-              `Bearer ${resendKey()}`,
-
-            "Content-Type":
-              "application/json",
-          },
-
-          body:
-            JSON.stringify({
-              from:
-                "MM Home <info@mmhome.gr>",
-
-              to: [
-                booking.email,
-              ],
-
-              reply_to:
-                "info@mmhome.gr",
-
-              subject:
-                `Η διαμονή σας στο MM Home πλησιάζει · ${booking.code}`,
-
-              html,
-            }),
-        }
-      );
-
-    if (
-      !response.ok
-    ) {
-      const body =
-        await response.text();
-
-      console.error(
-        "Pre-arrival email error:",
-        body
-      );
-
-      throw new Error(
-        "Could not send pre-arrival email"
-      );
-    }
+    await sendPreArrivalViaResend(
+      booking
+    );
   } catch (
     error
   ) {
@@ -1586,6 +1696,166 @@ export async function sendPreArrivalEmail(
 
     throw error;
   }
+}
+
+/*
+ * Explicit admin-initiated manual resend.
+ *
+ * Bypasses only the scheduled timing window and the
+ * booking_notifications already-sent guard.
+ *
+ * Does NOT modify booking_notifications, preserving
+ * the automatic schedule and existing notification rows.
+ */
+export async function resendPreArrivalEmailManual(
+  booking: BookingRow
+): Promise<ManualPreArrivalResult> {
+  const recipient =
+    (booking.email ?? "").trim();
+
+  if (!recipient) {
+    throw new Error(
+      "Missing guest email address."
+    );
+  }
+
+  if (
+    !booking.access_code?.trim() ||
+    !booking.checkin_token?.trim()
+  ) {
+    throw new Error(
+      "Access code and digital check-in token are required before sending Pre-mail."
+    );
+  }
+
+  const { providerId } =
+    await sendPreArrivalViaResend({
+      ...booking,
+      email: recipient,
+    });
+
+  const sentAt =
+    new Date().toISOString();
+
+  console.log(
+    JSON.stringify({
+      event:
+        "manual_prearrival_resend",
+      bookingId:
+        booking.id,
+      bookingCode:
+        booking.code,
+      recipient,
+      provider:
+        "resend",
+      providerId,
+      sentAt,
+    })
+  );
+
+  let logged =
+    false;
+
+  try {
+    await ensureManualLogsTable();
+
+    const db =
+      getDB();
+
+    await db
+      .prepare(`
+        INSERT INTO prearrival_manual_logs (
+          id,
+          booking_id,
+          booking_code,
+          recipient,
+          provider,
+          provider_id,
+          sent_at
+        )
+        VALUES (?, ?, ?, ?, 'resend', ?, ?)
+      `)
+      .bind(
+        crypto.randomUUID(),
+        booking.id,
+        booking.code,
+        recipient,
+        providerId,
+        sentAt
+      )
+      .run();
+
+    logged = true;
+  } catch (logError) {
+    console.error(
+      `Manual pre-arrival resend succeeded (providerId=${providerId}) but failed to write D1 log:`,
+      logError
+    );
+  }
+
+  return {
+    recipient,
+    providerId,
+    sentAt,
+    logged,
+  };
+}
+
+export async function getPreArrivalStatus(
+  bookingId: string
+): Promise<{
+  autoSent: boolean;
+  manualLogs: ManualPreArrivalLogRow[];
+}> {
+  const db = getDB();
+
+  const autoRow =
+    await db
+      .prepare(`
+        SELECT 1 AS found
+        FROM booking_notifications
+        WHERE
+          booking_id = ?
+          AND kind = 'guest_prearrival_2d'
+        LIMIT 1
+      `)
+      .bind(bookingId)
+      .first<{ found: number }>();
+
+  let manualLogs: ManualPreArrivalLogRow[] =
+    [];
+
+  try {
+    const logsResult =
+      await db
+        .prepare(`
+          SELECT
+            id,
+            booking_id,
+            booking_code,
+            recipient,
+            provider,
+            provider_id,
+            sent_at
+          FROM prearrival_manual_logs
+          WHERE booking_id = ?
+          ORDER BY sent_at DESC
+          LIMIT 10
+        `)
+        .bind(bookingId)
+        .all<ManualPreArrivalLogRow>();
+
+    manualLogs =
+      logsResult.results ?? [];
+  } catch {
+    // Table may not exist yet before first manual send or migration.
+    manualLogs = [];
+  }
+
+  return {
+    autoSent: Boolean(autoRow),
+    manualLogs,
+  };
 }
 
 export async function runPreArrivalEmails() {

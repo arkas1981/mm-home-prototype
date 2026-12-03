@@ -8,14 +8,22 @@ export interface D1Database {
         results: T[];
         success: boolean;
       }>;
-      run(): Promise<unknown>;
+      run(): Promise<{
+        meta: {
+          changes?: number;
+        };
+      }>;
     };
     first<T = unknown>(): Promise<T | null>;
     all<T = unknown>(): Promise<{
       results: T[];
       success: boolean;
     }>;
-    run(): Promise<unknown>;
+    run(): Promise<{
+      meta: {
+        changes?: number;
+      };
+    }>;
   };
 }
 

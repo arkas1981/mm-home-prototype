@@ -88,7 +88,7 @@ function testCookie() {
 
 export const Route =
   createFileRoute(
-    "/api/admin-diagnostic"
+    "/admin-diagnostic"
   )({
     server: {
       handlers: {

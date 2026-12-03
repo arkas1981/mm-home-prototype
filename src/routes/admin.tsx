@@ -81,6 +81,10 @@ import {
 } from "@/components/AdminManualBooking";
 
 import {
+  AdminResendPreMail,
+} from "@/components/AdminResendPreMail";
+
+import {
   Logo,
 } from "@/components/site";
 
@@ -2428,6 +2432,8 @@ function BookingDetail({
           )}
         </div>
       </div>
+
+      <AdminResendPreMail booking={b} />
 
       {b.nightlyPrices &&
         b.nightlyPrices.length >

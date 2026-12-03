@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AdminAccessRouteImport } from './routes/admin-access'
+import { Route as AdminDiagnosticRouteImport } from './routes/admin-diagnostic'
 import { Route as AmenitiesRouteImport } from './routes/amenities'
 import { Route as BookRouteImport } from './routes/book'
 import { Route as BookSuccessRouteImport } from './routes/book-success'
@@ -21,8 +23,11 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as StayRouteImport } from './routes/stay'
 import { Route as TermsRouteImport } from './routes/terms'
-import { Route as ReviewCodeRouteImport } from './routes/review.$code'
+import { Route as ApiAdminDiagnosticRouteImport } from './routes/api/admin-diagnostic'
+import { Route as ApiAdminLoginRouteImport } from './routes/api/admin-login'
+import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe-webhook'
 import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
+import { Route as ReviewCodeRouteImport } from './routes/review.$code'
 import { Route as ApiReviewPhotoIdRouteImport } from './routes/api/review-photo.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -30,85 +35,96 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-
+const AdminAccessRoute = AdminAccessRouteImport.update({
+  id: '/admin-access',
+  path: '/admin-access',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminDiagnosticRoute = AdminDiagnosticRouteImport.update({
+  id: '/admin-diagnostic',
+  path: '/admin-diagnostic',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AmenitiesRoute = AmenitiesRouteImport.update({
   id: '/amenities',
   path: '/amenities',
   getParentRoute: () => rootRouteImport,
 } as any)
-
 const BookRoute = BookRouteImport.update({
   id: '/book',
   path: '/book',
   getParentRoute: () => rootRouteImport,
 } as any)
-
 const BookSuccessRoute = BookSuccessRouteImport.update({
   id: '/book-success',
   path: '/book-success',
   getParentRoute: () => rootRouteImport,
 } as any)
-
 const CookiesRoute = CookiesRouteImport.update({
   id: '/cookies',
   path: '/cookies',
   getParentRoute: () => rootRouteImport,
 } as any)
-
 const LocationRoute = LocationRouteImport.update({
   id: '/location',
   path: '/location',
   getParentRoute: () => rootRouteImport,
 } as any)
-
 const MyBookingRoute = MyBookingRouteImport.update({
   id: '/my-booking',
   path: '/my-booking',
   getParentRoute: () => rootRouteImport,
 } as any)
-
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
-
 const ReviewsRoute = ReviewsRouteImport.update({
   id: '/reviews',
   path: '/reviews',
   getParentRoute: () => rootRouteImport,
 } as any)
-
 const StayRoute = StayRouteImport.update({
   id: '/stay',
   path: '/stay',
   getParentRoute: () => rootRouteImport,
 } as any)
-
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
-
-const ReviewCodeRoute = ReviewCodeRouteImport.update({
-  id: '/review/$code',
-  path: '/review/$code',
+const ApiAdminDiagnosticRoute = ApiAdminDiagnosticRouteImport.update({
+  id: '/api/admin-diagnostic',
+  path: '/api/admin-diagnostic',
   getParentRoute: () => rootRouteImport,
 } as any)
-
+const ApiAdminLoginRoute = ApiAdminLoginRouteImport.update({
+  id: '/api/admin-login',
+  path: '/api/admin-login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
+  id: '/api/stripe-webhook',
+  path: '/api/stripe-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckinTokenRoute = CheckinTokenRouteImport.update({
   id: '/checkin/$token',
   path: '/checkin/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
-
+const ReviewCodeRoute = ReviewCodeRouteImport.update({
+  id: '/review/$code',
+  path: '/review/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiReviewPhotoIdRoute = ApiReviewPhotoIdRouteImport.update({
   id: '/api/review-photo/$id',
   path: '/api/review-photo/$id',
@@ -118,6 +134,8 @@ const ApiReviewPhotoIdRoute = ApiReviewPhotoIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/admin-access': typeof AdminAccessRoute
+  '/admin-diagnostic': typeof AdminDiagnosticRoute
   '/amenities': typeof AmenitiesRoute
   '/book': typeof BookRoute
   '/book-success': typeof BookSuccessRoute
@@ -128,14 +146,18 @@ export interface FileRoutesByFullPath {
   '/reviews': typeof ReviewsRoute
   '/stay': typeof StayRoute
   '/terms': typeof TermsRoute
-  '/review/$code': typeof ReviewCodeRoute
+  '/api/admin-diagnostic': typeof ApiAdminDiagnosticRoute
+  '/api/admin-login': typeof ApiAdminLoginRoute
+  '/api/stripe-webhook': typeof ApiStripeWebhookRoute
   '/checkin/$token': typeof CheckinTokenRoute
+  '/review/$code': typeof ReviewCodeRoute
   '/api/review-photo/$id': typeof ApiReviewPhotoIdRoute
 }
-
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/admin-access': typeof AdminAccessRoute
+  '/admin-diagnostic': typeof AdminDiagnosticRoute
   '/amenities': typeof AmenitiesRoute
   '/book': typeof BookRoute
   '/book-success': typeof BookSuccessRoute
@@ -146,15 +168,19 @@ export interface FileRoutesByTo {
   '/reviews': typeof ReviewsRoute
   '/stay': typeof StayRoute
   '/terms': typeof TermsRoute
-  '/review/$code': typeof ReviewCodeRoute
+  '/api/admin-diagnostic': typeof ApiAdminDiagnosticRoute
+  '/api/admin-login': typeof ApiAdminLoginRoute
+  '/api/stripe-webhook': typeof ApiStripeWebhookRoute
   '/checkin/$token': typeof CheckinTokenRoute
+  '/review/$code': typeof ReviewCodeRoute
   '/api/review-photo/$id': typeof ApiReviewPhotoIdRoute
 }
-
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/admin-access': typeof AdminAccessRoute
+  '/admin-diagnostic': typeof AdminDiagnosticRoute
   '/amenities': typeof AmenitiesRoute
   '/book': typeof BookRoute
   '/book-success': typeof BookSuccessRoute
@@ -165,17 +191,20 @@ export interface FileRoutesById {
   '/reviews': typeof ReviewsRoute
   '/stay': typeof StayRoute
   '/terms': typeof TermsRoute
-  '/review/$code': typeof ReviewCodeRoute
+  '/api/admin-diagnostic': typeof ApiAdminDiagnosticRoute
+  '/api/admin-login': typeof ApiAdminLoginRoute
+  '/api/stripe-webhook': typeof ApiStripeWebhookRoute
   '/checkin/$token': typeof CheckinTokenRoute
+  '/review/$code': typeof ReviewCodeRoute
   '/api/review-photo/$id': typeof ApiReviewPhotoIdRoute
 }
-
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-
   fullPaths:
     | '/'
     | '/admin'
+    | '/admin-access'
+    | '/admin-diagnostic'
     | '/amenities'
     | '/book'
     | '/book-success'
@@ -186,15 +215,18 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/stay'
     | '/terms'
-    | '/review/$code'
+    | '/api/admin-diagnostic'
+    | '/api/admin-login'
+    | '/api/stripe-webhook'
     | '/checkin/$token'
+    | '/review/$code'
     | '/api/review-photo/$id'
-
   fileRoutesByTo: FileRoutesByTo
-
   to:
     | '/'
     | '/admin'
+    | '/admin-access'
+    | '/admin-diagnostic'
     | '/amenities'
     | '/book'
     | '/book-success'
@@ -205,14 +237,18 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/stay'
     | '/terms'
-    | '/review/$code'
+    | '/api/admin-diagnostic'
+    | '/api/admin-login'
+    | '/api/stripe-webhook'
     | '/checkin/$token'
+    | '/review/$code'
     | '/api/review-photo/$id'
-
   id:
     | '__root__'
     | '/'
     | '/admin'
+    | '/admin-access'
+    | '/admin-diagnostic'
     | '/amenities'
     | '/book'
     | '/book-success'
@@ -223,16 +259,19 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/stay'
     | '/terms'
-    | '/review/$code'
+    | '/api/admin-diagnostic'
+    | '/api/admin-login'
+    | '/api/stripe-webhook'
     | '/checkin/$token'
+    | '/review/$code'
     | '/api/review-photo/$id'
-
   fileRoutesById: FileRoutesById
 }
-
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  AdminAccessRoute: typeof AdminAccessRoute
+  AdminDiagnosticRoute: typeof AdminDiagnosticRoute
   AmenitiesRoute: typeof AmenitiesRoute
   BookRoute: typeof BookRoute
   BookSuccessRoute: typeof BookSuccessRoute
@@ -243,8 +282,11 @@ export interface RootRouteChildren {
   ReviewsRoute: typeof ReviewsRoute
   StayRoute: typeof StayRoute
   TermsRoute: typeof TermsRoute
-  ReviewCodeRoute: typeof ReviewCodeRoute
+  ApiAdminDiagnosticRoute: typeof ApiAdminDiagnosticRoute
+  ApiAdminLoginRoute: typeof ApiAdminLoginRoute
+  ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
   CheckinTokenRoute: typeof CheckinTokenRoute
+  ReviewCodeRoute: typeof ReviewCodeRoute
   ApiReviewPhotoIdRoute: typeof ApiReviewPhotoIdRoute
 }
 
@@ -257,7 +299,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-
     '/admin': {
       id: '/admin'
       path: '/admin'
@@ -265,7 +306,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-
+    '/admin-access': {
+      id: '/admin-access'
+      path: '/admin-access'
+      fullPath: '/admin-access'
+      preLoaderRoute: typeof AdminAccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-diagnostic': {
+      id: '/admin-diagnostic'
+      path: '/admin-diagnostic'
+      fullPath: '/admin-diagnostic'
+      preLoaderRoute: typeof AdminDiagnosticRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/amenities': {
       id: '/amenities'
       path: '/amenities'
@@ -273,7 +327,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AmenitiesRouteImport
       parentRoute: typeof rootRouteImport
     }
-
     '/book': {
       id: '/book'
       path: '/book'
@@ -281,7 +334,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BookRouteImport
       parentRoute: typeof rootRouteImport
     }
-
     '/book-success': {
       id: '/book-success'
       path: '/book-success'
@@ -289,7 +341,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BookSuccessRouteImport
       parentRoute: typeof rootRouteImport
     }
-
     '/cookies': {
       id: '/cookies'
       path: '/cookies'
@@ -297,7 +348,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CookiesRouteImport
       parentRoute: typeof rootRouteImport
     }
-
     '/location': {
       id: '/location'
       path: '/location'
@@ -305,7 +355,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocationRouteImport
       parentRoute: typeof rootRouteImport
     }
-
     '/my-booking': {
       id: '/my-booking'
       path: '/my-booking'
@@ -313,7 +362,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyBookingRouteImport
       parentRoute: typeof rootRouteImport
     }
-
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -321,7 +369,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
-
     '/reviews': {
       id: '/reviews'
       path: '/reviews'
@@ -329,7 +376,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReviewsRouteImport
       parentRoute: typeof rootRouteImport
     }
-
     '/stay': {
       id: '/stay'
       path: '/stay'
@@ -337,7 +383,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StayRouteImport
       parentRoute: typeof rootRouteImport
     }
-
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -345,15 +390,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
-
-    '/review/$code': {
-      id: '/review/$code'
-      path: '/review/$code'
-      fullPath: '/review/$code'
-      preLoaderRoute: typeof ReviewCodeRouteImport
+    '/api/admin-diagnostic': {
+      id: '/api/admin-diagnostic'
+      path: '/api/admin-diagnostic'
+      fullPath: '/api/admin-diagnostic'
+      preLoaderRoute: typeof ApiAdminDiagnosticRouteImport
       parentRoute: typeof rootRouteImport
     }
-
+    '/api/admin-login': {
+      id: '/api/admin-login'
+      path: '/api/admin-login'
+      fullPath: '/api/admin-login'
+      preLoaderRoute: typeof ApiAdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/stripe-webhook': {
+      id: '/api/stripe-webhook'
+      path: '/api/stripe-webhook'
+      fullPath: '/api/stripe-webhook'
+      preLoaderRoute: typeof ApiStripeWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/checkin/$token': {
       id: '/checkin/$token'
       path: '/checkin/$token'
@@ -361,7 +418,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckinTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
-
+    '/review/$code': {
+      id: '/review/$code'
+      path: '/review/$code'
+      fullPath: '/review/$code'
+      preLoaderRoute: typeof ReviewCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/review-photo/$id': {
       id: '/api/review-photo/$id'
       path: '/api/review-photo/$id'
@@ -375,6 +438,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  AdminAccessRoute: AdminAccessRoute,
+  AdminDiagnosticRoute: AdminDiagnosticRoute,
   AmenitiesRoute: AmenitiesRoute,
   BookRoute: BookRoute,
   BookSuccessRoute: BookSuccessRoute,
@@ -385,38 +450,23 @@ const rootRouteChildren: RootRouteChildren = {
   ReviewsRoute: ReviewsRoute,
   StayRoute: StayRoute,
   TermsRoute: TermsRoute,
-  ReviewCodeRoute: ReviewCodeRoute,
+  ApiAdminDiagnosticRoute: ApiAdminDiagnosticRoute,
+  ApiAdminLoginRoute: ApiAdminLoginRoute,
+  ApiStripeWebhookRoute: ApiStripeWebhookRoute,
   CheckinTokenRoute: CheckinTokenRoute,
+  ReviewCodeRoute: ReviewCodeRoute,
   ApiReviewPhotoIdRoute: ApiReviewPhotoIdRoute,
 }
+export const routeTree = rootRouteImport
+  ._addFileChildren(rootRouteChildren)
+  ._addFileTypes<FileRouteTypes>()
 
-export const routeTree =
-  rootRouteImport
-    ._addFileChildren(
-      rootRouteChildren
-    )
-    ._addFileTypes<FileRouteTypes>()
-
-import type {
-  getRouter,
-} from './router.tsx'
-
-import type {
-  startInstance,
-} from './start.ts'
-
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
-    router: Awaited<
-      ReturnType<
-        typeof getRouter
-      >
-    >
-    config: Awaited<
-      ReturnType<
-        typeof startInstance.getOptions
-      >
-    >
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }
