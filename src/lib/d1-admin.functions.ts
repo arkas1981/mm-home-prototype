@@ -1,3 +1,4 @@
+
 import { createServerFn } from "@tanstack/react-start";
 import { getDB } from "./d1.server";
 
@@ -1390,3 +1391,158 @@ export const adminRemoveOverrideD1 =
         };
       }
     );
+
+/* MANUAL PRE-ARRIVAL EMAIL RESEND */
+
+export const adminResendPreArrivalD1 =
+  createServerFn({
+    method: "POST",
+  })
+    .inputValidator(
+      (d: { id: string }) => {
+        if (
+          !d ||
+          typeof d.id !== "string" ||
+          !d.id.trim()
+        ) {
+          throw new Error(
+            "Invalid booking ID"
+          );
+        }
+
+        return {
+          id: d.id.trim(),
+        };
+      }
+    )
+    .handler(async ({ data }) => {
+      await requireAdmin();
+
+      const db = getDB();
+
+      const booking = await db
+        .prepare(`
+          SELECT *
+          FROM bookings
+          WHERE id = ?
+          LIMIT 1
+        `)
+        .bind(data.id)
+        .first<BookingRow>();
+
+      if (!booking) {
+        return {
+          error:
+            "Η κράτηση δεν βρέθηκε.",
+        };
+      }
+
+      if (
+        booking.status !== "confirmed" ||
+        booking.payment_status !== "paid"
+      ) {
+        return {
+          error:
+            "Η κράτηση δεν είναι επιβεβαιωμένη ή δεν έχει καταχωριστεί ως πληρωμένη.",
+        };
+      }
+
+      const today = new Intl.DateTimeFormat(
+        "en-CA",
+        {
+          timeZone: "Europe/Athens",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }
+      ).format(new Date());
+
+      if (booking.check_out <= today) {
+        return {
+          error:
+            "Η διαμονή έχει ολοκληρωθεί.",
+        };
+      }
+
+      if (!booking.email?.trim()) {
+        return {
+          error:
+            "Δεν υπάρχει email επισκέπτη.",
+        };
+      }
+
+      if (
+        !booking.access_code?.trim() ||
+        !booking.checkin_token?.trim()
+      ) {
+        return {
+          error:
+            "Δεν έχει οριστεί κωδικός εισόδου ή ψηφιακό check-in.",
+        };
+      }
+
+      try {
+        const {
+          resendPreArrivalEmailManual,
+        } = await import(
+          "./prearrival-email.server"
+        );
+
+        const result =
+          await resendPreArrivalEmailManual(
+            booking
+          );
+
+        return {
+          ok: true as const,
+          ...result,
+        };
+      } catch (error) {
+        console.error(
+          "Manual Pre-mail resend failed:",
+          error
+        );
+
+        return {
+          error:
+            "Η αποστολή απέτυχε ή δεν επιβεβαιώθηκε. Ελέγξτε τα logs και το Resend πριν επαναλάβετε.",
+        };
+      }
+    });
+
+/* PRE-ARRIVAL EMAIL STATUS */
+
+export const adminGetPreArrivalStatusD1 =
+  createServerFn({
+    method: "GET",
+  })
+    .inputValidator(
+      (d: { id: string }) => {
+        if (
+          !d ||
+          typeof d.id !== "string" ||
+          !d.id.trim()
+        ) {
+          throw new Error(
+            "Invalid booking ID"
+          );
+        }
+
+        return {
+          id: d.id.trim(),
+        };
+      }
+    )
+    .handler(async ({ data }) => {
+      await requireAdmin();
+
+      const {
+        getPreArrivalStatus,
+      } = await import(
+        "./prearrival-email.server"
+      );
+
+      return await getPreArrivalStatus(
+        data.id
+      );
+    });
